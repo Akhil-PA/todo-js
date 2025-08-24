@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart To-Do</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="#" />
+    <meta name="theme-color" content="#1FB8CD">
+    
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header__content">
+            <div class="header__left">
+                <button class="btn-icon sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header__title">Smart To-Do</h1>
+            </div>
+            
+            <div class="header__right">
+                <button class="btn-icon theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <div class="user-profile hidden" id="userProfile">
+                    <img class="user-avatar" id="userAvatar" src="" alt="User Avatar">
+                    <span class="user-name" id="userName">User</span>
+                    <button class="btn-icon" id="signOutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+                
+                <div class="auth-section" id="authSection">
+                    <div id="g_id_onload"
+                         data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                         data-context="signin"
+                         data-ux_mode="popup"
+                         data-callback="handleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin"
+                         data-type="standard"
+                         data-shape="rectangular"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-size="medium"
+                         data-logo_alignment="left">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__content">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="btn btn--primary btn--full-width" id="addTaskBtn">
+                        <i class="fas fa-plus"></i>
+                        Add Task
+                    </button>
+                    <button class="btn btn--secondary btn--full-width" id="addNoteBtn">
+                        <i class="fas fa-sticky-note"></i>
+                        Add Note
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Views</h3>
+                    <nav class="sidebar-nav">
+                        <a href="#" class="sidebar-nav__item active" data-filter="all">
+                            <i class="fas fa-list"></i>
+                            All Tasks
+                            <span class="task-count" id="allTasksCount">0</span>
+                        </a>
+                        <a href="#" class="sidebar-nav__item" data-filter="today">
+                            <i class="fas fa-calendar-day"></i>
+                            Today
+                            <span class="task-count" id="todayTasksCount">0</span>
+                        </a>
+                        <a href="#" class="sidebar-nav__item" data-filter="upcoming">
+                            <i class="fas fa-calendar-alt"></i>
+                            Upcoming
+                            <span class="task-count" id="upcomingTasksCount">0</span>
+                        </a>
+                        <a href="#" class="sidebar-nav__item" data-filter="completed">
+                            <i class="fas fa-check"></i>
+                            Completed
+                            <span class="task-count" id="completedTasksCount">0</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Categories -->
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Categories</h3>
+                    <div class="categories-list" id="categoriesList">
+                        <!-- Categories will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Calendar Events -->
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Upcoming Events</h3>
+                    <div class="calendar-events" id="calendarEvents">
+                        <!-- Calendar events will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Bar -->
+            <div class="search-section">
+                <div class="search-bar">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search tasks, notes, or events...">
+                    <div class="search-filters">
+                        <select class="form-control search-select" id="priorityFilter">
+                            <option value="">All Priorities</option>
+                            <option value="High">High Priority</option>
+                            <option value="Medium">Medium Priority</option>
+                            <option value="Low">Low Priority</option>
+                        </select>
+                        <select class="form-control search-select" id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <!-- Categories will be populated by JavaScript -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Tabs -->
+            <div class="content-tabs">
+                <button class="tab-btn active" data-tab="tasks">
+                    <i class="fas fa-tasks"></i>
+                    Tasks
+                </button>
+                <button class="tab-btn" data-tab="notes">
+                    <i class="fas fa-sticky-note"></i>
+                    Notes
+                </button>
+                <button class="tab-btn" data-tab="calendar">
+                    <i class="fas fa-calendar"></i>
+                    Calendar
+                </button>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div class="tab-content active" id="tasksTab">
+                <div class="tasks-header">
+                    <h2 class="content-title" id="tasksTitle">All Tasks</h2>
+                    <div class="tasks-actions">
+                        <button class="btn btn--outline" id="sortTasksBtn">
+                            <i class="fas fa-sort"></i>
+                            Sort
+                        </button>
+                        <button class="btn btn--outline" id="bulkActionsBtn">
+                            <i class="fas fa-check-square"></i>
+                            Bulk Actions
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tasks-container" id="tasksContainer">
+                    <!-- Tasks will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Notes Tab -->
+            <div class="tab-content" id="notesTab">
+                <div class="notes-header">
+                    <h2 class="content-title">Notes</h2>
+                    <div class="notes-actions">
+                        <button class="btn btn--outline" id="notesViewToggle">
+                            <i class="fas fa-th"></i>
+                            Grid View
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="notes-container" id="notesContainer">
+                    <!-- Notes will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div class="tab-content" id="calendarTab">
+                <div class="calendar-header">
+                    <h2 class="content-title">Calendar Events</h2>
+                    <button class="btn btn--primary" id="syncCalendarBtn">
+                        <i class="fas fa-sync"></i>
+                        Sync Calendar
+                    </button>
+                </div>
+                
+                <div class="calendar-container" id="calendarContainer">
+                    <!-- Calendar events will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal hidden" id="taskModal">
+        <div class="modal__backdrop" id="taskModalBackdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3 class="modal__title" id="taskModalTitle">Add Task</h3>
+                <button class="btn-icon modal__close" id="taskModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal__body">
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label class="form-label" for="taskTitle">Title*</label>
+                        <input type="text" class="form-control" id="taskTitle" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskDescription">Description</label>
+                        <textarea class="form-control" id="taskDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="taskCategory">Category</label>
+                            <select class="form-control" id="taskCategory">
+                                <!-- Categories will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="taskPriority">Priority</label>
+                            <select class="form-control" id="taskPriority">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskDueDate">Due Date</label>
+                        <input type="datetime-local" class="form-control" id="taskDueDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskTags">Tags (comma separated)</label>
+                        <input type="text" class="form-control" id="taskTags" placeholder="work, important, urgent">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Subtasks</label>
+                        <div class="subtasks-container" id="subtasksContainer">
+                            <!-- Subtasks will be added dynamically -->
+                        </div>
+                        <button type="button" class="btn btn--outline btn--sm" id="addSubtaskBtn">
+                            <i class="fas fa-plus"></i>
+                            Add Subtask
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal__footer">
+                <button type="button" class="btn btn--outline" id="taskModalCancel">Cancel</button>
+                <button type="submit" form="taskForm" class="btn btn--primary" id="taskModalSave">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal hidden" id="noteModal">
+        <div class="modal__backdrop" id="noteModalBackdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3 class="modal__title" id="noteModalTitle">Add Note</h3>
+                <button class="btn-icon modal__close" id="noteModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal__body">
+                <form id="noteForm">
+                    <div class="form-group">
+                        <label class="form-label" for="noteTitle">Title*</label>
+                        <input type="text" class="form-control" id="noteTitle" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="noteContent">Content</label>
+                        <textarea class="form-control" id="noteContent" rows="6"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="noteColor">Color</label>
+                            <select class="form-control" id="noteColor">
+                                <option value="#FFE066">Yellow</option>
+                                <option value="#FF7A7A">Red</option>
+                                <option value="#7AC7FF">Blue</option>
+                                <option value="#98E4D6">Green</option>
+                                <option value="#CFBAF0">Purple</option>
+                                <option value="#F7D794">Orange</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="noteTags">Tags (comma separated)</label>
+                            <input type="text" class="form-control" id="noteTags" placeholder="personal, work, ideas">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal__footer">
+                <button type="button" class="btn btn--outline" id="noteModalCancel">Cancel</button>
+                <button type="submit" form="noteForm" class="btn btn--primary" id="noteModalSave">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer">
+        <!-- Toast notifications will be added dynamically -->
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
